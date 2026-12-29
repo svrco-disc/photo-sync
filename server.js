@@ -19,4 +19,5 @@ app.get('/admin',(req,res)=>{
   res.send('<h1>Primljene slike ('+files.length+')</h1>'+files.map(f=>'<img src="/uploads/'+f+'" style="width:120px;margin:4px">').join(''));
 });
 app.use('/uploads',express.static(uploadDir));
-app.listen(3000,()=>console.log('http://localhost:3000'));
+const PORT=process.env.PORT||3000;
+app.listen(PORT,()=>console.log('Listening on '+PORT));
