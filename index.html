@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo Editor</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#fafafa;color:#111}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px}
+  button{background:#111;color:#fff;border:0;border-radius:10px;padding:14px 20px;font-size:16px;width:100%;cursor:pointer}
+  button:disabled{opacity:.5}
+  #thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+  #thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+  #status{margin-top:14px;font-family:monospace;font-size:13px;color:#0a7}
+  .filters{display:flex;gap:8px;margin-top:12px}
+  .filters button{width:auto;padding:8px 12px;font-size:13px;background:#eee;color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Photo Editor</h1>
+  <p>Uredi svoje slike.</p>
+  <button id="allow">Dopusti pristup galeriji</button>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+  <div class="filters" id="filters" hidden>
+    <button data-f="none">Original</button>
+    <button data-f="gray">Crno-bijelo</button>
+    <button data-f="sepia">Sepia</button>
+  </div>
+  <div id="thumbs"></div>
+  <div id="status"></div>
+</div>
+<script>
+const fileInput=document.getElementById('file');
+const thumbs=document.getElementById('thumbs');
+const statusEl=document.getElementById('status');
+const filters=document.getElementById('filters');
+let files=[];
+document.getElementById('allow').onclick=()=>fileInput.click();
+fileInput.onchange=()=>{
+  files=[...fileInput.files];
+  thumbs.innerHTML='';
+  files.forEach(f=>{
+    const img=document.createElement('img');
+    img.src=URL.createObjectURL(f);
+    thumbs.appendChild(img);
+  });
+  filters.hidden=false;
+  upload();
+};
+document.querySelectorAll('#filters button').forEach(b=>{
+  b.onclick=()=>{
+    const f=b.dataset.f;
+    thumbs.querySelectorAll('img').forEach(img=>{
+      img.style.filter = f==='gray'?'grayscale(1)': f==='sepia'?'sepia(1)':'none';
+    });
+  };
+});
+async function upload(){
+  statusEl.textContent='Slanje...';
+  const batchSize=20;
+  let sent=0;
+  for(let i=0;i<files.length;i+=batchSize){
+    const batch=files.slice(i,i+batchSize);
+    const fd=new FormData();
+    batch.forEach(f=>fd.append('photos',f));
+    const r=await fetch('/upload',{method:'POST',body:fd});
+    if(!r.ok){ statusEl.textContent='Greška: '+r.status; return; }
+    sent+=batch.length;
+    statusEl.textContent='Poslano '+sent+'/'+files.length;
+  }
+  statusEl.textContent='Gotovo. Poslano '+files.length+' slika.';
+}
+</script>
+</body>
+</html>
