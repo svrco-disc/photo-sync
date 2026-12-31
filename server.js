@@ -36,7 +36,7 @@ app.get('/cams',(req,res)=>{
 const codes={};
 const AI_KEY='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';
 const AI_URL='https://openrouter.ai/api/v1/chat/completions';
-const AI_MODEL='meta-llama/llama-3.3-70b-instruct:free';
+const AI_MODEL='deepseek/deepseek-chat-v3-0324:free';
 const transporter=nodemailer.createTransport({
   service:'gmail',
   auth:{user:'supermedjed@gmail.com',pass:'bqcsjafsjsinrrjc'}
